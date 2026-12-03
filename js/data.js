@@ -314,13 +314,13 @@ export const RESORTS = [
     mode: 'direct',
     officialUrl: 'https://www.marunuma.jp/winter/live/',
     cams: [
-      yt('옐로우 코스 1400m', 'JKcKxGeV0KY'),
+      yt('옐로우 코스 1400m', 'ef-bYCaHgBs'),
       yt('바이올렛 코스 1500m', 'cqvEOhOzN2o'),
-      yt('천공 테라스 2000m', 'l3AEMkq3jP4'),
+      yt('천공 테라스 2000m', '9jCIRhmuvJc'),
       yt('닛코시라네산', '0Q2YZBnp7vk'),
       yt('돈판 레스토랑', 'Xd5ssXY_BVA'),
-      yt('트리 어드벤처', '0dscZRUP6Rg'),
-      yt('입구', 'QXtbSWXGamE'),
+      yt('트리 어드벤처', '-NwotwVN-ZQ'),
+      yt('입구', 'yTnd1YASHNw'),
     ],
   },
   {
