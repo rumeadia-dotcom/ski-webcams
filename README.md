@@ -10,6 +10,12 @@
 
 영상은 각 스키장이 공개한 웹캠이며, 이 사이트는 영상을 저장하거나 중계하지 않습니다.
 
+## 앱 전용 요소
+
+iOS 앱(WKWebView)은 사용자 에이전트에 `JJWebcamApp/` 표식을 붙이고(`js/browser.js` 가 이것으로 앱을 판별), 웹과는 `js/appbridge.js` 의 다리로 메시지를 주고받습니다. 일반 브라우저에서는 다리의 모든 호출이 아무 일도 하지 않습니다. 앱 안에서만 보이는 것은 아침 알림 스위치와 국내 스키장의 길안내 버튼입니다(`js/appui.js`). 앱 코드는 별도 저장소에 있습니다.
+
+`npm run build` 는 앱이 받는 `/app/resorts.json` 도 만듭니다(`scripts/app-data.mjs`). 형식은 `{version, resorts[], weatherPoints[]}` 이고, `weatherPoints` 의 순서는 `/api/weather` 응답의 지점 순서와 같아야 합니다(앱이 이 순서로 날씨를 짝짓습니다).
+
 ## 개발
 
 개발 중에는 빌드 없이 저장소 루트를 그대로 띄웁니다. 배포할 때는 `npm run build` 가 자바스크립트를 하나로 합치고 파일 이름에 내용 기반 식별값을 붙여 `dist/` 에 만듭니다(Vercel 이 자동 실행). 날씨만 `api/weather.js`(Vercel 서버 기능)를 거쳐 받으며, 로컬에서는 이 기능이 없어 날씨 서버에 직접 요청합니다.
