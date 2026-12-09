@@ -31,11 +31,13 @@ export function cleanLocation(href) {
 const CLEAN_DELAY_MS = 3000; // 측정 스크립트가 첫 기록을 보낼 시간을 준다
 
 // track(name, params) 하나만 가진 객체를 돌려준다. 통계는 어떤 경우에도 사이트 동작을 막지 않는다.
+// appPlatform: iOS 앱 안에서 열렸으면 'ios-app'. 모든 기록에 app_platform 값으로 붙어 웹 방문과 나눠 볼 수 있다.
 export function createAnalytics({
   win = globalThis.window,
   doc = globalThis.document,
   host = globalThis.location?.hostname,
   href = globalThis.location?.href,
+  appPlatform = null,
 } = {}) {
   if (host !== PRODUCTION_HOST) return { track() {} };
 
@@ -46,6 +48,9 @@ export function createAnalytics({
       win.dataLayer.push(arguments);
     };
     win.gtag('js', new Date());
+    // set 으로 정한 값은 그 뒤의 모든 기록에 붙는다(gtag.js 문서). 첫 화면 기록(config)보다 먼저 둔다.
+    // 보고서에서 보려면 Google Analytics 관리 화면에서 app_platform 을 맞춤 측정기준으로 등록해야 한다.
+    if (appPlatform) win.gtag('set', { app_platform: appPlatform });
     // 공유 버튼으로 만든 주소(s=1)로 들어온 방문은 출처를 "share", 매체를 "social" 로 적는다.
     // 애널리틱스는 실제 페이지 주소의 utm 값으로 출처를 정한다(설정값으로 넘기는 방법은 전송되지 않는 것을 확인했다).
     // 그래서 측정 스크립트가 주소를 읽기 전에 주소창의 주소에 utm 을 붙여 둔다. 화면은 다시 불러오지 않는다.

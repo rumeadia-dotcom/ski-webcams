@@ -10,7 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESORTS } from '../js/data.js';
 import { sharePageHtml } from '../js/share.js';
-import { buildAppResorts } from './app-data.mjs';
+import { buildAppResorts, buildSiteAssociation } from './app-data.mjs';
+import { APP_STORE_ID, withSmartBanner } from '../js/install.js';
 
 const SITE_URL = 'https://ski-webcams.vercel.app';
 
@@ -76,11 +77,20 @@ statsHtml = replaceOnce(statsHtml, /src="js\/stats\.js\?v=\d+"/, `src="${outputF
 statsHtml = replaceOnce(statsHtml, /href="img\/sticker-144\.png"/, `href="${icon}"`);
 await writeFile(path.join(dist, 'stats.html'), statsHtml);
 
+// 개인정보 처리방침(/privacy). vercel.json 의 cleanUrls 로 privacy.html 이 /privacy 주소로 나간다(stats.html → /stats 와 같다).
+const privacyCss = await build({ ...common, entryPoints: ['css/privacy.css'] });
+let privacyHtml = await readFile(path.join(root, 'privacy.html'), 'utf8');
+privacyHtml = replaceOnce(privacyHtml, /href="css\/privacy\.css\?v=\d+"/, `href="${outputFor(privacyCss.metafile, 'css/privacy.css')}"`);
+privacyHtml = replaceOnce(privacyHtml, /href="img\/sticker-144\.png"/, `href="${icon}"`);
+await writeFile(path.join(dist, 'privacy.html'), privacyHtml);
+
 let html = await readFile(path.join(root, 'index.html'), 'utf8');
 html = replaceOnce(html, /href="css\/style\.css\?v=\d+"/, `href="${outputFor(css.metafile, 'css/style.css')}"`);
 html = replaceOnce(html, /src="js\/app\.js\?v=\d+"/, `src="${outputFor(js.metafile, 'js/app.js')}"`);
 html = replaceOnce(html, /href="img\/sticker-144\.png"/, `href="${icon}"`);
 html = replaceOnce(html, /href="img\/touch-180\.png"/, `href="${touchIcon}"`);
+// App Store ID 가 있을 때만 Safari 스마트 앱 배너를 넣는다(출시 전에는 그대로).
+html = withSmartBanner(html, APP_STORE_ID);
 await writeFile(path.join(dist, 'index.html'), html);
 
 // 이전 배포의 첫 화면을 캐시한 방문자가 요청할 수 있는 예전 아이콘 경로를 한동안 유지한다.
@@ -98,5 +108,9 @@ for (const resort of RESORTS) {
 // iOS 앱이 받는 스키장 목록과 날씨 지점 순서(/app/resorts.json)
 await mkdir(path.join(dist, 'app'), { recursive: true });
 await writeFile(path.join(dist, 'app', 'resorts.json'), JSON.stringify(buildAppResorts(RESORTS)));
+
+// 유니버설 링크 확인 파일(확장자 없음). 형식 헤더는 vercel.json 이 붙인다.
+await mkdir(path.join(dist, '.well-known'), { recursive: true });
+await writeFile(path.join(dist, '.well-known', 'apple-app-site-association'), JSON.stringify(buildSiteAssociation()));
 
 console.log('빌드 완료:', [outputFor(js.metafile, 'js/app.js'), outputFor(css.metafile, 'css/style.css'), icon, touchIcon].join(', '));

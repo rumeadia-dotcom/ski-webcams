@@ -10,12 +10,16 @@ import { share, shareUrl } from './share.js';
 import { loadTraffic, formatDuration, loadOrigin, saveOrigin, arrangeRoutes } from './traffic.js';
 import { josa } from './text.js';
 import { createAppBridge } from './appbridge.js';
-import { canNavi, alarmView } from './appui.js';
+import { canNavi, canSlopes } from './appui.js';
+import { APP_STORE_ID, showInstallNotice, appStoreUrl, loadNoticeClosed, saveNoticeClosed } from './install.js';
 
 // 배포용 빌드는 식별값이 붙은 아이콘 경로를 넣어 준다. 개발 중에는 원본 경로를 쓴다.
 const BUILT = typeof __ICON_URL__ === 'string';
 const storage = safeStorage();
-const analytics = createAnalytics();
+const env = detectEnv(navigator.userAgent, navigator.maxTouchPoints);
+const bridge = createAppBridge({ env }); // iOS 앱 밖에서는 모든 호출이 아무 일도 하지 않는다
+// 앱 안 방문은 모든 통계 기록에 앱 표식을 붙인다(웹 방문과 나눠 보기 위해).
+const analytics = createAnalytics({ appPlatform: bridge.inApp ? 'ios-app' : null });
 const app = document.getElementById('app');
 
 const state = {
@@ -26,9 +30,6 @@ let stopStage = null; // 지금 화면의 영상을 모두 멈추고 정리하�
 let autoStart = null; // 상세 화면이 붙은 뒤 웹캠을 재생하는 함수
 let weatherLevel = 'base'; // 스키장 화면 날씨 카드에서 고른 고도: 'base' 하단 | 'top' 정상
 let currentCam = -1; // 지금 고른 카메라 순서(공유 주소에 쓴다). 없으면 -1
-const env = detectEnv(navigator.userAgent, navigator.maxTouchPoints);
-const bridge = createAppBridge({ env }); // iOS 앱 밖에서는 모든 호출이 아무 일도 하지 않는다
-let alarmState; // 앱이 알려 준 알림 상태 { on, denied }. 아직 모르면 undefined
 
 function safeStorage() {
   try {
@@ -116,6 +117,8 @@ const ICONS = {
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
   share: svg('<path d="M12 15V3.5M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V12a1 1 0 0 0-1-1h-1"/>'),
   external: svg('<path d="M14 5h5v5M19 5l-8 8M11 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-5"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
 };
 const KIND_LABEL = { clear: '맑음', cloudy: '흐림', fog: '안개', rain: '비', snow: '눈', thunder: '뇌우' };
 
@@ -230,12 +233,75 @@ function toast(message) {
   toastTimer = setTimeout(() => el.remove(), 3000);
 }
 
+// 목록과 스키장 화면이 같이 쓴다. 넓은 화면(PC)은 목록 화면을 그리지 않으므로 처리방침 링크도 여기 둔다.
 function footer() {
   return h('footer', { class: 'footer' },
     h('p', {}, '영상은 각 스키장이 공개한 웹캠입니다. 개장 전이나 야간에는 송출되지 않을 수 있습니다.'),
     h('p', {}, '날씨: ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener noreferrer' }, 'Open-Meteo'), ' (CC BY 4.0)'),
-    h('p', {}, '방문 통계를 위해 Google Analytics를 사용합니다.'),
+    h('p', {}, '방문 통계를 위해 Google Analytics를 사용합니다. ',
+      // 배포본은 /privacy(Vercel 의 확장자 없는 주소), 개발 중에는 파일 그대로. 앱 안에서는 앱이 앱 안 Safari 로 연다.
+      h('a', {
+        href: BUILT ? '/privacy' : 'privacy.html',
+        target: bridge.inApp ? '_blank' : null,
+        rel: bridge.inApp ? 'noopener' : null,
+      }, '개인정보 처리방침')),
   );
+}
+
+// 앱 안에서만: 목록 화면 오른쪽 위의 메뉴 단추. 메뉴(아침 알림·공유·출처·처리방침)는 앱이 그린다.
+function menuButton() {
+  if (!bridge.inApp) return null;
+  return h('button', {
+    class: 'icon-btn top-menu',
+    type: 'button',
+    'aria-label': '메뉴',
+    html: ICONS.menu,
+    onclick: () => {
+      bridge.send('menu');
+      analytics.track('open_menu');
+    },
+  });
+}
+
+// iOS 웹 방문자에게만 목록 위에 보이는 앱 안내. 앱 출시 전(APP_STORE_ID 없음)에는 그리지 않는다.
+// 앱은 선택이므로 닫을 수 있고, 닫으면 다시 보이지 않는다.
+let noticeClosed = false; // 저장소가 막힌 환경에서도 이번 방문 동안은 닫힌 채로 둔다
+function installNotice() {
+  if (!showInstallNotice({ appStoreId: APP_STORE_ID, env, closed: noticeClosed || loadNoticeClosed(storage) })) return null;
+  const el = h('aside', { class: 'app-notice', 'aria-label': '앱 안내' },
+    h('p', { class: 'app-notice-text' },
+      h('strong', {}, 'J·J 웹캠 iOS 앱'),
+      h('span', {}, '아침 날씨 알림, 홈 화면 위젯, 3D 슬로프는 앱에서 쓸 수 있습니다.'),
+      h('a', { href: appStoreUrl(APP_STORE_ID), onclick: () => analytics.track('open_app_store') }, 'App Store에서 보기')),
+    h('button', {
+      class: 'icon-btn app-notice-close',
+      type: 'button',
+      'aria-label': '앱 안내 닫기',
+      html: ICONS.close,
+      onclick: () => {
+        noticeClosed = true;
+        saveNoticeClosed(storage);
+        analytics.track('close_app_notice');
+        el.remove();
+        app.querySelector('h1')?.focus({ preventScroll: true });
+      },
+    }),
+  );
+  return el;
+}
+
+// 앱 안에서만: 스키장 화면의 3D 슬로프 단추. 앱이 실제로 가진 구역이 있는 스키장에만 그린다.
+// 앱이 문서 시작 때 넣는 window.__jjAppInfo 가 없으면(옛 앱 빌드) 그리지 않는다.
+function slopesButton(resort) {
+  if (!canSlopes(resort, bridge, window.__jjAppInfo)) return null;
+  return h('button', {
+    class: 'btn-line slopes-btn',
+    type: 'button',
+    onclick: () => {
+      bridge.send('slopes', { resortId: resort.id });
+      analytics.track('open_slopes', { resort_id: resort.id });
+    },
+  }, '3D 슬로프');
 }
 
 // ---------- 목록 화면 ----------
@@ -291,38 +357,19 @@ function drawSide() {
   side.scrollTop = y;
 }
 
-// 앱 안에서만 목록 위에 나오는 아침 알림 스위치. 켜짐 여부는 앱이 돌려준 상태로만 바꾼다.
-function alarmSwitch() {
-  const hint = h('span', { class: 'app-alarm-hint muted small' });
-  const button = h('button', { class: 'switch', type: 'button', role: 'switch', onclick: () => {
-    bridge.send('alarm', { on: button.getAttribute('aria-checked') !== 'true' });
-  } }, h('span', { class: 'switch-track', 'aria-hidden': 'true' }, h('span', { class: 'switch-thumb' })), '아침 날씨 알림');
-  const paint = () => {
-    const view = alarmView(alarmState);
-    button.setAttribute('aria-checked', String(view.checked));
-    hint.textContent = view.hint;
-    hint.hidden = !view.hint;
-  };
-  paint();
-  bridge.on('alarmState', (message) => {
-    alarmState = { on: message.on === true, denied: message.denied === true };
-    if (button.isConnected) paint();
-  });
-  bridge.send('alarmState');
-  return h('div', { class: 'app-alarm' }, button, hint);
-}
-
 function renderList() {
   document.title = 'J·J 웹캠';
   mount(
     // 휴대폰 목록 화면 머리: 이름 바로 옆에 공유 단추, 오른쪽 위에 평균 기온 문구와 그림.
+    // 앱 안에서는 맨 오른쪽 위에 메뉴 단추가 더 붙는다.
     h('header', { class: 'top top-home' },
       h('h1', { class: 'brand', tabindex: '-1' }, 'J·J 웹캠'),
       shareButton(null),
       moodBanner(),
+      menuButton(),
     ),
     state.weather === null ? weatherFailure('notice') : null,
-    h('main', {}, bridge.inApp ? alarmSwitch() : null, resortList(renderList)),
+    h('main', {}, installNotice(), resortList(renderList)),
     footer(),
   );
   watchSnow();
@@ -752,6 +799,11 @@ function renderDetail(resort, firstCam) {
   board.ready = false;
   // 전광판 한 줄은 영상에 붙어 있을 때만 둔다. 영상이 없으면 바로 아래 날씨 카드와 내용이 겹친다.
   board.el = resort.mode === 'direct' ? h('div', { class: 'board is-attached', role: 'group', 'aria-label': '지금 상황 요약' }) : null;
+  // 3D 슬로프 단추(앱 안, 3D 구역이 있는 스키장만)는 보기 묶음의 맨 끝, 카메라 단추 아래에 둔다. 영상을 밀어내지 않는다.
+  const slopes = slopesButton(resort);
+  const watch = board.el
+    ? h('div', { class: 'watch' }, stage[0], board.el, ...stage.slice(1), slopes)
+    : slopes ? h('div', { class: 'watch' }, ...stage, slopes) : stage;
 
   mount(
     h('header', { class: 'top' },
@@ -762,7 +814,7 @@ function renderDetail(resort, firstCam) {
     // 세 묶음: 보기(영상·요약·카메라), 날씨, 교통. 묶음 안은 촘촘하게, 묶음 사이는 넉넉하게 둔다.
     // 영상이 없는 스키장은 날씨와 교통이 화면의 주인공이 되도록 배치를 달리한다(no-video).
     h('main', { class: `detail${resort.mode === 'direct' ? '' : ' no-video'}` },
-      board.el ? h('div', { class: 'watch' }, stage[0], board.el, ...stage.slice(1)) : stage,
+      watch,
       weatherSlot, isJapan(resort) ? null : trafficSection(resort)), // 교통은 국내 출발 기준이라 일본에는 없다
     footer(),
   );
@@ -845,7 +897,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) loadWeather();
 });
 bridge.send('favorites', { ids: state.favorites });
-if (bridge.inApp) analytics.track('app_open', { platform: 'ios-app' });
+if (bridge.inApp) analytics.track('app_open'); // 앱 표식(app_platform)은 모든 기록에 붙는다
 loadWeather(); // 화면 그리기에서 오류가 나더라도 날씨는 불러오도록 먼저 시작한다
 render();
 

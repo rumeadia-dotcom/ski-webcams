@@ -73,4 +73,35 @@ test('배포용 빌드', async (t) => {
     assert.equal(data.version, 1);
     assert.ok(data.resorts.length > 0);
   });
+
+  await t.test('개인정보 처리방침 페이지가 /privacy 로 나갈 파일로 있고, 사이트 화면이 그 주소로 링크한다', () => {
+    const page = readFileSync(path.join(dist, 'privacy.html'), 'utf8');
+    const pageRefs = [...page.matchAll(/(?:href|src)="(assets\/[^"]+)"/g)].map((m) => m[1]);
+    assert.equal(pageRefs.length, 2); // 아이콘, 스타일
+    for (const ref of pageRefs) assert.ok(existsSync(path.join(dist, ref)), ref);
+    assert.doesNotMatch(page, /\?v=\d+/);
+    assert.match(page, /<h1>개인정보 처리방침<\/h1>/);
+    assert.match(page, /mailto:rumeadia@gmail\.com/);
+    assert.match(page, /Google Analytics/);
+    assert.match(page, /위치 권한을 요청하지 않/);
+    assert.doesNotMatch(page, /<script/); // 처리방침 화면은 통계를 보내지 않는다
+    const scripts = readdirSync(path.join(dist, 'assets')).filter((f) => /^app\..+\.js$/.test(f));
+    assert.ok(readFileSync(path.join(dist, 'assets', scripts[0]), 'utf8').includes('"/privacy"'));
+    const vercel = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+    assert.equal(vercel.cleanUrls, true); // privacy.html → /privacy
+  });
+
+  await t.test('유니버설 링크 확인 파일이 확장자 없이 있고, JSON 형식 헤더로 나간다', () => {
+    const file = path.join(dist, '.well-known', 'apple-app-site-association');
+    const aasa = JSON.parse(readFileSync(file, 'utf8'));
+    assert.deepEqual(aasa.applinks.details[0].appIDs, ['ACYT69ZGU3.com.jhan.JJWebcam']);
+    assert.deepEqual(aasa.applinks.details[0].components.map((c) => c['/']), ['/r/*']);
+    const vercel = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+    const rule = vercel.headers.find((x) => x.source === '/.well-known/apple-app-site-association');
+    assert.deepEqual(rule?.headers, [{ key: 'Content-Type', value: 'application/json' }]);
+  });
+
+  await t.test('App Store ID 가 없는 지금은 스마트 앱 배너가 없다', () => {
+    assert.doesNotMatch(html, /apple-itunes-app/);
+  });
 });

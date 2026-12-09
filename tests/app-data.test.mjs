@@ -2,7 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RESORTS, isJapan } from '../js/data.js';
 import { weatherPoints } from '../js/weather.js';
-import { buildAppResorts } from '../scripts/app-data.mjs';
+import { buildAppResorts, buildSiteAssociation } from '../scripts/app-data.mjs';
+
+test('유니버설 링크 파일: 앱 하나, 공유 주소 /r/* 만', () => {
+  assert.deepEqual(buildSiteAssociation(), {
+    applinks: {
+      details: [
+        { appIDs: ['ACYT69ZGU3.com.jhan.JJWebcam'], components: [{ '/': '/r/*', comment: 'Resort share links /r/{id}' }] },
+      ],
+    },
+  });
+});
 
 test('목록 JSON 모양', () => {
   const out = buildAppResorts(RESORTS);

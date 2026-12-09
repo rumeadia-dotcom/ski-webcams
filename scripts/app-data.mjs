@@ -4,6 +4,24 @@ import { isJapan } from '../js/data.js';
 import { weatherPoints } from '../js/weather.js';
 import { driveTarget } from '../js/traffic.js';
 
+// 유니버설 링크: 공유 주소 /r/{id}(?cam=N) 를 누르면 설치된 iOS 앱이 열린다.
+// dist/.well-known/apple-app-site-association(확장자 없음)으로 나가고, vercel.json 이 JSON 형식 헤더를 붙인다.
+// 형식은 Apple 문서 "Supporting associated domains" 의 applinks 예시(appIDs, components)를 따른다.
+export const APP_ID = 'ACYT69ZGU3.com.jhan.JJWebcam'; // 팀 ID.번들 ID
+
+export function buildSiteAssociation() {
+  return {
+    applinks: {
+      details: [
+        {
+          appIDs: [APP_ID],
+          components: [{ '/': '/r/*', comment: 'Resort share links /r/{id}' }], // 값은 ASCII 로만 둔다
+        },
+      ],
+    },
+  };
+}
+
 export function buildAppResorts(resorts) {
   return {
     version: 1,

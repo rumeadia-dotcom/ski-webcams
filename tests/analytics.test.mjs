@@ -52,6 +52,28 @@ test('공유 표식이 붙은 주소로 들어오면 주소에 utm 을 붙여 �
   assert.deepEqual(events(plain.win)[1], ['config', MEASUREMENT_ID]);
 });
 
+test('앱 안 방문은 첫 화면 기록보다 먼저 앱 표식을 정해 모든 기록에 붙게 한다', () => {
+  const inApp = fakeBrowser();
+  const analytics = createAnalytics({ win: inApp.win, doc: inApp.doc, host: 'ski-webcams.vercel.app', appPlatform: 'ios-app' });
+  analytics.track('view_resort', { resort_id: 'jisan' });
+  const sent = events(inApp.win);
+  assert.equal(sent[0][0], 'js');
+  assert.deepEqual(sent[1], ['set', { app_platform: 'ios-app' }]);
+  assert.deepEqual(sent[2], ['config', MEASUREMENT_ID]);
+  assert.deepEqual(sent.at(-1), ['event', 'view_resort', { resort_id: 'jisan' }]);
+
+  // 웹 방문은 예전과 똑같이 보낸다(표식 없음).
+  const web = fakeBrowser();
+  createAnalytics({ win: web.win, doc: web.doc, host: 'ski-webcams.vercel.app' });
+  assert.ok(!events(web.win).some((args) => args[0] === 'set'));
+  assert.deepEqual(events(web.win)[1], ['config', MEASUREMENT_ID]);
+
+  // 운영 주소가 아니면 앱 안이어도 아무것도 보내지 않는다.
+  const local = fakeBrowser();
+  createAnalytics({ win: local.win, doc: local.doc, host: 'localhost', appPlatform: 'ios-app' });
+  assert.equal(local.win.dataLayer, undefined);
+});
+
 test('이벤트를 이름과 값으로 보낸다', () => {
   const { win, doc } = fakeBrowser();
   const analytics = createAnalytics({ win, doc, host: 'ski-webcams.vercel.app' });
