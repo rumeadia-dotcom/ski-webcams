@@ -107,7 +107,8 @@ test('서버 기능: 도로에서 먼 스키장은 차로 도착하는 지점으
   assert.equal(new URL(calls[0].url).searchParams.get('destination'), `${resort.drive.lon},${resort.drive.lat}`);
   calls.length = 0;
   await handler({ query: { resort: 'konjiam' } }, fakeRes(), { key: 'k', fetch: okFetch(calls) });
-  assert.equal(new URL(calls[0].url).searchParams.get('destination'), '127.2875,37.3346');
+  const konjiam = RESORTS.find((r) => r.id === 'konjiam');
+  assert.equal(new URL(calls[0].url).searchParams.get('destination'), `${konjiam.drive.lon},${konjiam.drive.lat}`);
 });
 
 test('정체 정도: 구간별 교통 상태를 거리로 따져 원활·서행·정체로 나눈다', async () => {

@@ -10,7 +10,8 @@ export function detectEnv(ua = '', maxTouchPoints = 0) {
   else if (/Windows/.test(ua)) os = 'windows';
 
   let inApp = null;
-  if (/KAKAOTALK/i.test(ua)) inApp = 'kakaotalk';
+  if (/JJWebcamApp\//.test(ua)) inApp = 'jjapp'; // 자체 iOS 앱 웹뷰
+  else if (/KAKAOTALK/i.test(ua)) inApp = 'kakaotalk';
   else if (/NAVER\(inapp/i.test(ua)) inApp = 'naver';
   else if (/Instagram|FBAN|FBAV|Line\//.test(ua)) inApp = 'other';
 

@@ -281,6 +281,10 @@ a { text-underline-offset: 3px; }
 .alt-temp { font-size: var(--fs-item); font-weight: 600; font-variant-numeric: tabular-nums; }
 .alt-height { margin-left: auto; color: var(--muted); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* 앱 안에서만 나오는 아침 알림 스위치. 목록 바로 위에 한 줄로 둔다 */
+.app-alarm { display: flex; flex-direction: column; margin-bottom: 8px; }
+.app-alarm-hint { margin: 0 0 4px; }
+
 /* 분할 보기 스위치와 안내. 넓은 화면에서만 나온다 */
 .split-bar { display: none; align-items: center; gap: 4px 16px; flex-wrap: wrap; }
 .switch {

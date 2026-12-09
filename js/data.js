@@ -73,6 +73,7 @@ export const RESORTS = [
     lon: 128.2459,
     base: { lat: 37.4905, lon: 128.24957 }, // 스키하우스
     top: { lat: 37.48018, lon: 128.24363 }, // 정상
+    drive: { lat: 37.4916543, lon: 128.249709 }, // 차로 도착하는 지점: 리조트 진입로(웰리힐리파크 길)
     mode: 'direct',
     officialUrl: 'https://www.wellihillipark.com/home/customer/webcam',
     officialUrlMobile: 'https://m.wellihillipark.com/customer/webcam', // PC 주소는 휴대폰에서 모바일 홈으로 넘어간다
@@ -92,6 +93,7 @@ export const RESORTS = [
     lon: 127.341,
     base: { lat: 37.21722, lon: 127.3449 }, // 스키하우스
     top: { lat: 37.21146, lon: 127.33968 }, // 블루 정상
+    drive: { lat: 37.2171891, lon: 127.3453858 }, // 차로 도착하는 지점: 지산로
     mode: 'direct',
     limitSec: 30,
     officialUrl: 'https://www.jisanresort.co.kr/w/ski/slopes/webcam.asp',
@@ -110,6 +112,7 @@ export const RESORTS = [
     lon: 128.6695,
     base: { lat: 37.65695, lon: 128.67235 }, // 스키하우스
     top: { lat: 37.65004, lon: 128.67334 }, // 정상
+    drive: { lat: 37.6594365, lon: 128.6728509 }, // 차로 도착하는 지점: 솔봉로
     mode: 'direct',
     officialUrl: 'https://www.alpensia.com/guide/web-cam.do',
     cams: [yt('알펜시아 실시간', 'Aqlk0xGVoBw')],
@@ -139,6 +142,7 @@ export const RESORTS = [
     lon: 127.2875,
     base: { lat: 37.33693, lon: 127.29351 }, // 스키하우스
     top: { lat: 37.32892, lon: 127.28119 }, // 정상
+    drive: { lat: 37.3366147, lon: 127.2948967 }, // 차로 도착하는 지점: 주차타워 옆 도로
     mode: 'official',
     camCount: 5,
     officialUrl: 'https://www.konjiamresort.co.kr/ski/liveCam.dev',
@@ -165,6 +169,7 @@ export const RESORTS = [
     lon: 127.7368,
     base: { lat: 35.89072, lon: 127.73687 }, // 스키하우스
     top: { lat: 35.86457, lon: 127.74448 }, // 설천봉 정상
+    drive: { lat: 35.8922197, lon: 127.7372256 }, // 차로 도착하는 지점: 만선로
     mode: 'official',
     camCount: 11,
     officialUrl: 'https://www.mdysresort.com/guide/webcam.asp',
@@ -191,6 +196,7 @@ export const RESORTS = [
     lon: 127.5871,
     base: { lat: 37.82027, lon: 127.59007 }, // 스키하우스
     top: { lat: 37.81525, lon: 127.58271 }, // 정상
+    drive: { lat: 37.8201456, lon: 127.5907356 }, // 차로 도착하는 지점: 북한강변길
     mode: 'official',
     camCount: 6,
     officialUrl: 'https://www.elysian.co.kr/about-gangchon/ski',
@@ -216,6 +222,7 @@ export const RESORTS = [
     lon: 128.9859,
     base: { lat: 35.42875, lon: 128.98446 }, // 스키하우스
     top: { lat: 35.41948, lon: 128.98322 }, // 정상
+    drive: { lat: 35.4304471, lon: 128.9843617 }, // 차로 도착하는 지점: 어실로
     mode: 'none',
     officialUrl: 'https://www.edenvalley.co.kr/main.asp',
     cams: [],

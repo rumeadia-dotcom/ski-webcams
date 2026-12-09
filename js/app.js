@@ -9,6 +9,8 @@ import { createAnalytics } from './analytics.js';
 import { share, shareUrl } from './share.js';
 import { loadTraffic, formatDuration, loadOrigin, saveOrigin, arrangeRoutes } from './traffic.js';
 import { josa } from './text.js';
+import { createAppBridge } from './appbridge.js';
+import { canNavi, alarmView } from './appui.js';
 
 // 배포용 빌드는 식별값이 붙은 아이콘 경로를 넣어 준다. 개발 중에는 원본 경로를 쓴다.
 const BUILT = typeof __ICON_URL__ === 'string';
@@ -25,6 +27,8 @@ let autoStart = null; // 상세 화면이 붙은 뒤 웹캠을 재생하는 함�
 let weatherLevel = 'base'; // 스키장 화면 날씨 카드에서 고른 고도: 'base' 하단 | 'top' 정상
 let currentCam = -1; // 지금 고른 카메라 순서(공유 주소에 쓴다). 없으면 -1
 const env = detectEnv(navigator.userAgent, navigator.maxTouchPoints);
+const bridge = createAppBridge({ env }); // iOS 앱 밖에서는 모든 호출이 아무 일도 하지 않는다
+let alarmState; // 앱이 알려 준 알림 상태 { on, denied }. 아직 모르면 undefined
 
 function safeStorage() {
   try {
@@ -182,6 +186,7 @@ function favButton(resort, onChange) {
     onclick: () => {
       state.favorites = toggleFavorite(storage, resort.id, state.favorites);
       const added = state.favorites.includes(resort.id);
+      bridge.send('favorites', { ids: state.favorites });
       analytics.track(added ? 'add_favorite' : 'remove_favorite', { resort_id: resort.id });
       const y = window.scrollY;
       onChange();
@@ -286,6 +291,27 @@ function drawSide() {
   side.scrollTop = y;
 }
 
+// 앱 안에서만 목록 위에 나오는 아침 알림 스위치. 켜짐 여부는 앱이 돌려준 상태로만 바꾼다.
+function alarmSwitch() {
+  const hint = h('span', { class: 'app-alarm-hint muted small' });
+  const button = h('button', { class: 'switch', type: 'button', role: 'switch', onclick: () => {
+    bridge.send('alarm', { on: button.getAttribute('aria-checked') !== 'true' });
+  } }, h('span', { class: 'switch-track', 'aria-hidden': 'true' }, h('span', { class: 'switch-thumb' })), '아침 날씨 알림');
+  const paint = () => {
+    const view = alarmView(alarmState);
+    button.setAttribute('aria-checked', String(view.checked));
+    hint.textContent = view.hint;
+    hint.hidden = !view.hint;
+  };
+  paint();
+  bridge.on('alarmState', (message) => {
+    alarmState = { on: message.on === true, denied: message.denied === true };
+    if (button.isConnected) paint();
+  });
+  bridge.send('alarmState');
+  return h('div', { class: 'app-alarm' }, button, hint);
+}
+
 function renderList() {
   document.title = 'J·J 웹캠';
   mount(
@@ -296,7 +322,7 @@ function renderList() {
       moodBanner(),
     ),
     state.weather === null ? weatherFailure('notice') : null,
-    h('main', {}, resortList(renderList)),
+    h('main', {}, bridge.inApp ? alarmSwitch() : null, resortList(renderList)),
     footer(),
   );
   watchSnow();
@@ -406,6 +432,13 @@ function trafficSection(resort) {
   const section = h('section', { class: 'traffic', 'aria-label': '교통상황' });
   const clock = (at) => new Date(at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
   const retry = () => h('button', { class: 'btn-line', type: 'button', onclick: load }, '다시 시도');
+  // 앱 안의 국내 스키장에서만. 앱이 길안내 앱 선택 창을 띄운다.
+  const navi = () => (canNavi(resort, bridge)
+    ? h('button', { class: 'btn-line', type: 'button', onclick: () => {
+        bridge.send('navi', { resortId: resort.id });
+        analytics.track('open_navi', { resort_id: resort.id });
+      } }, '길안내')
+    : null);
   let origin = loadOrigin(storage);
 
   const level = (route) => (LEVEL_LABEL[route.level]
@@ -445,6 +478,7 @@ function trafficSection(resort) {
         : h('p', { class: 'muted small' }, '출발지를 누르면 다음부터 맨 위에 보여 줍니다.'),
       mine ? h('details', { class: 'more' }, h('summary', {}, '출발지 바꾸기'), list) : list,
       h('p', { class: 'muted small' }, '시청 출발 기준 예상 시간 · 5분마다 갱신 · 제공 카카오모빌리티'),
+      navi(),
     );
   }
 
@@ -459,7 +493,8 @@ function trafficSection(resort) {
       section.replaceChildren(
         h('h2', { class: 'traffic-title' }, '지금 차로 가면'),
         h('p', { class: 'muted' }, '교통상황을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'),
-        retry());
+        retry(),
+        navi());
       return;
     }
     draw(data);
@@ -809,6 +844,8 @@ wideQuery.addEventListener('change', () => render());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) loadWeather();
 });
+bridge.send('favorites', { ids: state.favorites });
+if (bridge.inApp) analytics.track('app_open', { platform: 'ios-app' });
 loadWeather(); // 화면 그리기에서 오류가 나더라도 날씨는 불러오도록 먼저 시작한다
 render();
 

@@ -67,4 +67,10 @@ test('배포용 빌드', async (t) => {
     execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: root, stdio: 'pipe' });
     assert.deepEqual(readdirSync(path.join(dist, 'assets')).sort(), before);
   });
+
+  await t.test('앱이 받는 스키장 목록이 있다', () => {
+    const data = JSON.parse(readFileSync(path.join(dist, 'app', 'resorts.json'), 'utf8'));
+    assert.equal(data.version, 1);
+    assert.ok(data.resorts.length > 0);
+  });
 });

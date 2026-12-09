@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESORTS } from '../js/data.js';
 import { sharePageHtml } from '../js/share.js';
+import { buildAppResorts } from './app-data.mjs';
 
 const SITE_URL = 'https://ski-webcams.vercel.app';
 
@@ -93,5 +94,9 @@ await mkdir(path.join(dist, 'r'), { recursive: true });
 for (const resort of RESORTS) {
   await writeFile(path.join(dist, 'r', `${resort.id}.html`), sharePageHtml(resort, { siteUrl: SITE_URL, image: 'img/og-4.png' }));
 }
+
+// iOS 앱이 받는 스키장 목록과 날씨 지점 순서(/app/resorts.json)
+await mkdir(path.join(dist, 'app'), { recursive: true });
+await writeFile(path.join(dist, 'app', 'resorts.json'), JSON.stringify(buildAppResorts(RESORTS)));
 
 console.log('빌드 완료:', [outputFor(js.metafile, 'js/app.js'), outputFor(css.metafile, 'css/style.css'), icon, touchIcon].join(', '));
