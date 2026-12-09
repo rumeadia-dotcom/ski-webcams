@@ -84,6 +84,7 @@ test('배포용 빌드', async (t) => {
     assert.match(page, /mailto:rumeadia@gmail\.com/);
     assert.match(page, /Google Analytics/);
     assert.match(page, /위치 권한을 요청하지 않/);
+    assert.match(page, /IP 주소로 추정한 대략적인 지역/); // GA 가 IP 로 대략적인 지역을 추정한다는 사실을 숨기지 않는다
     assert.doesNotMatch(page, /<script/); // 처리방침 화면은 통계를 보내지 않는다
     const scripts = readdirSync(path.join(dist, 'assets')).filter((f) => /^app\..+\.js$/.test(f));
     assert.ok(readFileSync(path.join(dist, 'assets', scripts[0]), 'utf8').includes('"/privacy"'));
