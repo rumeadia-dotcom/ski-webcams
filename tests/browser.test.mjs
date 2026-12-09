@@ -40,3 +40,8 @@ test('빈 UA 에도 예외 없음', () => {
   assert.deepEqual(detectEnv(''), { os: 'other', browser: 'other', inApp: null });
   assert.deepEqual(detectEnv(undefined), { os: 'other', browser: 'other', inApp: null });
 });
+
+test('앱 안 웹뷰 판별', () => {
+  const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) JJWebcamApp/1.0';
+  assert.deepEqual(detectEnv(ua), { os: 'ios', browser: 'other', inApp: 'jjapp' });
+});
