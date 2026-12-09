@@ -8,6 +8,8 @@
 // 일본 스키장(country: 'jp')은 2026-11-27 추가. 카메라 목록은 공개 저장소 hletrd/slopes(Apache-2.0)를 참고했고,
 // 유튜브 중계가 살아 있는지는 유튜브 공개 조회로 확인했다. 유튜브 중계는 다시 시작하면 주소(영상 ID)가 바뀐다.
 // 그때는 화면의 공식 페이지 버튼으로 볼 수 있고, 여기 ID 를 새로 적어야 한다.
+// slopes: iOS 앱의 3D 슬로프 구역 이름(앱 저장소 Slopes/data/resorts.json 의 byResort, 2026-12-09 OSM 으로 구운 것). 첫 구역을 먼저 연다.
+//   비어 있거나 없으면 3D 버튼을 그리지 않는다. 구역을 다시 구우면 여기도 맞춰 고친다.
 
 const hls = (name, src) => ({ name, type: 'hls', src });
 const yt = (name, src) => ({ name, type: 'youtube', src });
@@ -29,6 +31,7 @@ export const RESORTS = [
     top: { lat: 37.61141, lon: 128.67158 }, // 레인보우 정상
     drive: { lat: 37.64433, lon: 128.67927 }, // 차로 도착하는 지점: 드래곤프라자
     mode: 'direct',
+    slopes: ['yongpyong'],
     officialUrl: 'https://www.yongpyong.co.kr/kor/guide/realTimeNews/ypResortWebcam.do',
     cams: [
       hls('옐로우 슬로프', yongpyong('cam11')),
@@ -55,6 +58,7 @@ export const RESORTS = [
     top: { lat: 37.57409, lon: 128.31013 }, // 몽블랑 정상
     drive: { lat: 37.58088, lon: 128.32766 }, // 차로 도착하는 지점: 리조트 입구(태기로)
     mode: 'direct',
+    slopes: ['phoenix'],
     officialUrl: 'https://phoenixhnr.co.kr/page/pyeongchang/guide/operation/sketchMovie',
     cams: [
       hls('베이스', phoenix('bc_02_01')),
@@ -75,6 +79,7 @@ export const RESORTS = [
     top: { lat: 37.48018, lon: 128.24363 }, // 정상
     drive: { lat: 37.4916543, lon: 128.249709 }, // 차로 도착하는 지점: 리조트 진입로(웰리힐리파크 길)
     mode: 'direct',
+    slopes: ['welli'],
     officialUrl: 'https://www.wellihillipark.com/home/customer/webcam',
     officialUrlMobile: 'https://m.wellihillipark.com/customer/webcam', // PC 주소는 휴대폰에서 모바일 홈으로 넘어간다
     cams: [
@@ -95,6 +100,7 @@ export const RESORTS = [
     top: { lat: 37.21146, lon: 127.33968 }, // 블루 정상
     drive: { lat: 37.2171891, lon: 127.3453858 }, // 차로 도착하는 지점: 지산로
     mode: 'direct',
+    slopes: ['jisan'],
     limitSec: 30,
     officialUrl: 'https://www.jisanresort.co.kr/w/ski/slopes/webcam.asp',
     cams: [
@@ -114,6 +120,7 @@ export const RESORTS = [
     top: { lat: 37.65004, lon: 128.67334 }, // 정상
     drive: { lat: 37.6594365, lon: 128.6728509 }, // 차로 도착하는 지점: 솔봉로
     mode: 'direct',
+    slopes: ['alpensia'],
     officialUrl: 'https://www.alpensia.com/guide/web-cam.do',
     cams: [yt('알펜시아 실시간', 'Aqlk0xGVoBw')],
   },
@@ -126,6 +133,7 @@ export const RESORTS = [
     top: { lat: 37.40234, lon: 127.81906 }, // 정상
     drive: { lat: 37.41037, lon: 127.81951 }, // 차로 도착하는 지점: 오크밸리2길
     mode: 'direct',
+    slopes: ['oakvalley'],
     officialUrl: 'https://oakvalley.co.kr/ski/introduction/realtime',
     cams: [
       hls('스노우파크 옥탑', oakvalley(2)),
@@ -144,6 +152,7 @@ export const RESORTS = [
     top: { lat: 37.32892, lon: 127.28119 }, // 정상
     drive: { lat: 37.3366147, lon: 127.2948967 }, // 차로 도착하는 지점: 주차타워 옆 도로
     mode: 'official',
+    slopes: ['konjiam'],
     camCount: 5,
     officialUrl: 'https://www.konjiamresort.co.kr/ski/liveCam.dev',
     officialUrlMobile: 'https://m.konjiamresort.co.kr/ski/skiLveCam.dev', // PC용 페이지는 휴대폰에서 보기 어렵다
@@ -158,6 +167,7 @@ export const RESORTS = [
     top: { lat: 37.17838, lon: 128.83005 }, // 밸리탑
     drive: { lat: 37.2117, lon: 128.82125 }, // 차로 도착하는 지점: 하이원길
     mode: 'official',
+    slopes: ['high1'],
     camCount: 18,
     officialUrl: 'https://www.high1.com/ski/slopeView.do?key=748&mode=p',
     cams: [],
@@ -171,6 +181,7 @@ export const RESORTS = [
     top: { lat: 35.86457, lon: 127.74448 }, // 설천봉 정상
     drive: { lat: 35.8922197, lon: 127.7372256 }, // 차로 도착하는 지점: 만선로
     mode: 'official',
+    slopes: ['muju'],
     camCount: 11,
     officialUrl: 'https://www.mdysresort.com/guide/webcam.asp',
     officialUrlMobile: 'https://m.mdysresort.com/webcam/webcam_20151124.asp',
@@ -185,6 +196,7 @@ export const RESORTS = [
     top: { lat: 37.16762, lon: 128.92693 }, // 으뜸마루
     drive: { lat: 37.170188, lon: 128.945948 }, // 차로 도착하는 지점: 슬로프 아래 도로
     mode: 'official',
+    slopes: ['o2'],
     camCount: 8,
     officialUrl: 'https://www.o2resort.com/SKI/liftInfo.jsp#liftwebcam',
     cams: [],
@@ -198,6 +210,7 @@ export const RESORTS = [
     top: { lat: 37.81525, lon: 127.58271 }, // 정상
     drive: { lat: 37.8201456, lon: 127.5907356 }, // 차로 도착하는 지점: 북한강변길
     mode: 'official',
+    slopes: ['elysian'],
     camCount: 6,
     officialUrl: 'https://www.elysian.co.kr/about-gangchon/ski',
     cams: [],
@@ -211,6 +224,7 @@ export const RESORTS = [
     top: { lat: 37.63745, lon: 127.69001 }, // 정상
     drive: { lat: 37.64612, lon: 127.68103 }, // 차로 도착하는 지점: 소노벨 비발디파크
     mode: 'official',
+    slopes: ['vivaldi'],
     camCount: 7,
     officialUrl: 'https://www.sonohotelsresorts.com/skiboard/status',
     cams: [],
@@ -224,6 +238,7 @@ export const RESORTS = [
     top: { lat: 35.41948, lon: 128.98322 }, // 정상
     drive: { lat: 35.4304471, lon: 128.9843617 }, // 차로 도착하는 지점: 어실로
     mode: 'none',
+    slopes: ['eden'],
     officialUrl: 'https://www.edenvalley.co.kr/main.asp',
     cams: [],
   },
@@ -239,6 +254,7 @@ export const RESORTS = [
     base: { lat: 42.85835, lon: 140.70201 }, // 가장 낮은 리프트 승강장
     top: { lat: 42.87082, lon: 140.6624 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['hirafu', 'hanazono', 'village', 'annupuri'],
     officialUrl: 'https://www.niseko.ne.jp/ja/livecamera/',
     // 히라후 카메라 이름은 운영사가 유튜브 중계에 붙인 제목을 따랐다(2026-11-27 확인).
     cams: [
@@ -261,6 +277,7 @@ export const RESORTS = [
     base: { lat: 43.07451, lon: 140.98438 }, // 가장 낮은 리프트 승강장
     top: { lat: 43.05667, lon: 141.0267 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['kiroro'],
     officialUrl: 'https://www.kiroro.co.jp/livecamera/',
     cams: [
       yt('베이스', 'q96NwhD6Lrw'),
@@ -279,6 +296,7 @@ export const RESORTS = [
     base: { lat: 43.3439, lon: 142.36011 }, // 가장 낮은 리프트 승강장
     top: { lat: 43.32432, lon: 142.31925 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['furano'],
     officialUrl: 'https://www.princehotels.co.jp/ski/furano/livecamera/',
     // 공식 페이지가 끼워 넣어 보여 주는 화면(SKIDAY)을 같은 주소로 끼워 넣는다. 유튜브가 아니라 자동 갱신 대상이 아니다.
     cams: [
@@ -296,6 +314,7 @@ export const RESORTS = [
     base: { lat: 38.15758, lon: 140.38394 }, // 가장 낮은 리프트 승강장
     top: { lat: 38.15473, lon: 140.43118 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['zao'],
     officialUrl: 'https://www.youtube.com/channel/UC1xeTccsAQdz7-fF0eAa5HA/streams',
     cams: [
       yt('중앙 슬로프', '416KwGEjTK4'),
@@ -319,6 +338,7 @@ export const RESORTS = [
     base: { lat: 36.81432, lon: 139.32988 }, // 가장 낮은 리프트 승강장
     top: { lat: 36.8068, lon: 139.3551 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['marunuma'],
     officialUrl: 'https://www.marunuma.jp/winter/live/',
     cams: [
       yt('옐로우 코스 1400m', 'ef-bYCaHgBs'),
@@ -340,6 +360,7 @@ export const RESORTS = [
     base: { lat: 36.81121, lon: 139.22926 }, // 가장 낮은 리프트 승강장
     top: { lat: 36.83041, lon: 139.20331 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['oze-iwakura'],
     officialUrl: 'https://www.oze-iwakura.co.jp/ski/slopeguide/live/',
     cams: [
       yt('로맨스 / 챔피언 A', 'G0EJcTHSphY'),
@@ -359,6 +380,7 @@ export const RESORTS = [
     base: { lat: 36.62789, lon: 138.58612 }, // 가장 낮은 리프트 승강장
     top: { lat: 36.63017, lon: 138.56211 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['kusatsu'],
     officialUrl: 'https://www.932-onsen.com/common/live/',
     cams: [
       yt('덴구야마 베이스', 'eX7vAL4Jtfk'),
@@ -376,6 +398,7 @@ export const RESORTS = [
     base: { lat: 36.69824, lon: 137.83881 }, // 가장 낮은 리프트 승강장
     top: { lat: 36.69697, lon: 137.79927 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['happo-one'],
     officialUrl: 'https://www.happo-one.jp/gelande/livecamera/',
     cams: [
       yt('우사기다이라', '9ej1bDX8Kd8'),
@@ -395,6 +418,7 @@ export const RESORTS = [
     base: { lat: 36.68266, lon: 138.49651 }, // 가장 낮은 리프트 승강장
     top: { lat: 36.67216, lon: 138.52049 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['shigakogen-south', 'shigakogen-central', 'shigakogen-north'],
     officialUrl: 'https://www.shigakogen.gr.jp/live/index.html',
     cams: [yt('구마노유 베이스', 'n4G4iQTme1g')],
   },
@@ -408,6 +432,7 @@ export const RESORTS = [
     base: { lat: 36.06909, lon: 138.38044 }, // 가장 낮은 리프트 승강장
     top: { lat: 36.06983, lon: 138.37217 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['yachiho'],
     officialUrl: 'https://yachiho-kogen.com/ski/manage25-26/index5_1-4-2.shtml',
     cams: [
       yt('스키장 전경', '-Mn-s1mwG94'),
@@ -426,6 +451,7 @@ export const RESORTS = [
     base: { lat: 36.34035, lon: 138.64363 }, // 가장 낮은 리프트 승강장
     top: { lat: 36.33384, lon: 138.64844 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['karuizawa'],
     officialUrl: 'https://www.youtube.com/channel/UCnXXZnHcM2Y-WX7U_fNR2Qg',
     cams: [yt('베이스', 'fqgXBt2ZzpE')],
   },
@@ -439,6 +465,7 @@ export const RESORTS = [
     base: { lat: 36.99084, lon: 138.1802 }, // 가장 낮은 리프트 승강장
     top: { lat: 36.99319, lon: 138.13858 }, // 가장 높은 리프트 승강장
     mode: 'direct',
+    slopes: ['arai'],
     officialUrl: 'https://www.youtube.com/channel/UCykbn5kKdajksZb7C0UyY7A/streams',
     cams: [yt('롯폰기 스테이션', 'kQskivhwAwE')],
   },

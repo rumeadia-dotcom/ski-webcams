@@ -9,7 +9,7 @@ test('목록 JSON 모양', () => {
   assert.equal(out.version, 1);
   assert.equal(out.resorts.length, RESORTS.length);
   const yp = out.resorts.find((r) => r.id === 'yongpyong');
-  assert.deepEqual(yp, { id: 'yongpyong', name: '모나용평', country: 'kr', navi: true, drive: { lat: 37.64433, lon: 128.67927 }, slopes: [] });
+  assert.deepEqual(yp, { id: 'yongpyong', name: '모나용평', country: 'kr', navi: true, drive: { lat: 37.64433, lon: 128.67927 }, slopes: ['yongpyong'] });
   const niseko = out.resorts.find((r) => r.id === 'niseko');
   assert.equal(niseko.country, 'jp');
   assert.equal(niseko.navi, false);

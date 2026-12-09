@@ -121,3 +121,16 @@ test('일본 스키장도 하단과 정상 날씨 지점을 가진다', () => {
     }
   }
 });
+
+test('3D 슬로프 구역: 이름은 소문자 slug, 스키장끼리 겹치지 않음, 니세코는 4구역', () => {
+  const seen = new Set();
+  for (const r of RESORTS) {
+    for (const slug of r.slopes ?? []) {
+      assert.match(slug, /^[a-z0-9-]+$/, r.id);
+      assert.ok(!seen.has(slug), `${r.id} ${slug} 중복`);
+      seen.add(slug);
+    }
+  }
+  assert.deepEqual(byId.niseko.slopes, ['hirafu', 'hanazono', 'village', 'annupuri']);
+  assert.equal(byId.shigakogen.slopes[0], 'shigakogen-south'); // 날씨·카메라 지점(구마노유)이 있는 구역을 먼저
+});
