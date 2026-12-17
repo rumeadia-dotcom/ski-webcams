@@ -363,7 +363,7 @@ export const RESORTS = [
     slopes: ['oze-iwakura'],
     officialUrl: 'https://www.oze-iwakura.co.jp/ski/slopeguide/live/',
     cams: [
-      yt('로맨스 / 챔피언 A', 'G0EJcTHSphY'),
+      yt('로맨스 / 챔피언 A', 'eoXmqr4-uGg'),
       yt('국제여자 / 리젠 / 엑스퍼트', 'Isvsz0lBjrk'),
       yt('곤돌라 하부역', 'bB5w9bVNA9s'),
       yt('곤돌라 정상역', 'TDTe8m3Z1MY'),
